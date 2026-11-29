@@ -73,7 +73,7 @@ shiftRight:
 
 
 allocFail:
-	mov eax, silentFail
+	mov rax, silentFail
 	test eax, eax
 	jnz allocFailSilent
 
@@ -89,7 +89,7 @@ allocFail:
 	syscall
 
 deallocFail:
-	mov eax, silentFail
+	mov rax, silentFail
 	test eax, eax
 	jnz deallocFailSilent
 
