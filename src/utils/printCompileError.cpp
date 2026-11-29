@@ -1,10 +1,9 @@
 #include "printCompileError.hpp"
 
 #include "DataManager.hpp"
+#include "filePath.hpp"
 
 #include <fmt/color.h>
-
-#include <filesystem>
 
 
 void printCompileError(std::string_view context, std::string_view error) noexcept {
@@ -15,17 +14,17 @@ void printCompileError(std::string_view context, std::string_view error) noexcep
 
 	if (args.cmd) {
 		fmt::println(
-			fmt::fg(fmt::color::crimson),
+			fmt::fg(fmt::color::crimson) | fmt::emphasis::bold,
 			"-- Error: at line {} column {}: {}",
-			line, column, fmt::styled(error, fmt::emphasis::bold)
+			line, column, error
 		);
 	} else {
 		fmt::println(
-			fmt::fg(fmt::color::crimson),
+			fmt::fg(fmt::color::crimson) | fmt::emphasis::bold,
 			"-- Error: at {}:{}:{}: {}",
-			std::filesystem::canonical(args.source.value()).string(),
+			filePath(std::filesystem::canonical(args.source.value())),
 			line, column,
-			fmt::styled(error, fmt::emphasis::bold)
+			error
 		);
 	}
 

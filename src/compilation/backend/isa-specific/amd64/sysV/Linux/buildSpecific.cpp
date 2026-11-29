@@ -5,6 +5,7 @@
 #include "fits32.hpp"
 #include "amd64/movImm.hpp"
 #include "endianConvert.hpp"
+#include "pathStyle.hpp"
 
 #include <elf.h>
 
@@ -15,6 +16,7 @@
 #include <cstring>
 
 
+// todo: fancy tape size printing, standard compliant brainfuck, dwarf
 [[nodiscard]] static std::vector<std::uint8_t> generateText() {
 	std::vector<std::uint8_t> ret{};
 	auto& args = DataManager::get()->getArgs();
@@ -273,7 +275,12 @@
 				return ret;
 
 			default:
-				throw std::runtime_error{ fmt::format("invalid token of type '{}'", Token::typeToString(token.type)) };
+				throw std::runtime_error{
+					fmt::format(
+						"invalid token of type {}",
+						pathStyle(Token::typeToString(token.type), fmt::color::medium_violet_red)
+					)
+				};
 		}
 
 		token.valid = false;
@@ -333,9 +340,9 @@ int buildSpecific(TempFile& file) noexcept {
 		text = generateText();
 	} catch (std::exception const& e) {
 		fmt::println(
-			fmt::fg(fmt::color::crimson),
+			fmt::fg(fmt::color::crimson) | fmt::emphasis::bold,
 			"-- Error while generating machine code: {}",
-			fmt::styled(e.what(), fmt::emphasis::bold)
+			e.what()
 		);
 		return 1;
 	}

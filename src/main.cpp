@@ -1,8 +1,7 @@
 #include "CLIArgs.hpp"
 #include "DataManager.hpp"
 #include "compile.hpp"
-
-#include <fmt/color.h>
+#include "pathStyle.hpp"
 
 
 int main(int argc, char** argv) {
@@ -21,7 +20,11 @@ int main(int argc, char** argv) {
 		parser.printHelp();
 		return 0;
 	} else if (args.version) {
-		fmt::println(fmt::fg(fmt::color::blue), "Brainfuck Compiler v" BFC_VERSION);
+		fmt::println(
+			fmt::fg(fmt::color::blue),
+			"Brainfuck Compiler {}",
+			pathStyle("v" BFC_VERSION, fmt::color::blue)
+		);
 		fmt::println(
 			fmt::fg(BFC_CROSSCOMPILING ? fmt::color::blue_violet : fmt::color::cadet_blue),
 			BFC_CROSSCOMPILER " " BFC_OS_NAME " on architecture " BFC_ISA " (ABI: " BFC_ABI ")"
@@ -36,7 +39,7 @@ int main(int argc, char** argv) {
 	}
 
 	if (args.tapeSize == 0u) {
-		fmt::println(fmt::emphasis::bold, "Error: Tape size cannot be 0\n");
+		fmt::println("Error: Tape size cannot be 0");
 		parser.printHelp();
 		return 1;
 	}

@@ -3,6 +3,8 @@ project(bfc VERSION 1.0.0)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_C_STANDARD 23)
+set(CMAKE_C_STANDARD_REQUIRED ON)
 
 set(CROSSCOMPILER "Native compiler for")
 set(CROSSCOMPILING 0)
@@ -39,11 +41,14 @@ else()
 endif()
 message(STATUS "Building a compiler for ${OS_NAME} on architecture ${ISA} (ABI: ${ABI})")
 
-file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp src/*.c)
 list(FILTER SOURCES EXCLUDE REGEX "isa-specific")
 list(APPEND SOURCES
     "${CMAKE_SOURCE_DIR}/src/compilation/backend/isa-specific/${ISA}/${ABI}/${OS_NAME}/buildSpecific.cpp"
 )
+
+set(UTILS_ASM "${CMAKE_SOURCE_DIR}/src/compilation/backend/isa-specific/${ISA}/${ABI}/${OS_NAME}/utils.asm")
+include(cmake/utils.cmake)
 
 add_executable(${PROJECT_NAME} ${SOURCES})
 

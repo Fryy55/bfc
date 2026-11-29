@@ -22,12 +22,12 @@ public:
 	[[nodiscard]] std::filebuf getWriteBuf() noexcept;
 
 	template <typename T>
-	[[nodiscard]] static char* ptr(T* data) noexcept {
-		return reinterpret_cast<char*>(data);
+	[[nodiscard]] static char const* ptr(T* data) noexcept {
+		return reinterpret_cast<char const*>(data);
 	}
 	template <typename T>
-	[[nodiscard]] static char* ptr(T& data) noexcept {
-		return reinterpret_cast<char*>(&data);
+	[[nodiscard]] static char const* ptr(T& data) noexcept {
+		return reinterpret_cast<char const*>(&data);
 	}
 
 private: // Fields
