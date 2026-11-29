@@ -5,7 +5,7 @@
 #include "fits32.hpp"
 #include "amd64/movImm.hpp"
 #include "endianConvert.hpp"
-#include "pathStyle.hpp"
+#include "style.hpp"
 
 #include <elf.h>
 
@@ -278,7 +278,7 @@
 				throw std::runtime_error{
 					fmt::format(
 						"invalid token of type {}",
-						pathStyle(Token::typeToString(token.type), fmt::color::medium_violet_red)
+						style(Token::typeToString(token.type), fmt::color::medium_violet_red)
 					)
 				};
 		}

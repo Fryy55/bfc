@@ -1,10 +1,10 @@
 #include "build.hpp"
 
-#include "pathStyle.hpp"
+#include "style.hpp"
 #include "buildSpecific.hpp"
 #include "DataManager.hpp"
-#include "resolvePath.hpp"
-#include "filePath.hpp"
+#include "resolveRelPath.hpp"
+#include "pathToString.hpp"
 
 #include <algorithm>
 
@@ -19,7 +19,7 @@ int build() noexcept {
 	if (!compObj)
 		return 1;
 	auto compObjPath = compObj.getPath();
-	fmt::println("-- Building file {}", pathStyle(compObjPath));
+	fmt::println("-- Building file {}", style(compObjPath));
 
 	if (auto ret = buildSpecific(compObj); ret != 0)
 		return ret;
@@ -29,7 +29,7 @@ int build() noexcept {
 	if (!utilsObj)
 		return 1;
 	auto utilsObjPath = utilsObj.getPath();
-	fmt::println("-- Writing a utilities file {}", pathStyle(utilsObjPath));
+	fmt::println("-- Writing a utilities file {}", style(utilsObjPath));
 
 	utilsObj.getWriteBuf().sputn(TempFile::ptr(embeddedUtils), embeddedUtilsSize);
 
@@ -38,7 +38,7 @@ int build() noexcept {
 	if (args.dump) {
 		fmt::println(
 			"-- Dumping object files; paths are {} and {}",
-			pathStyle(compObjPath), pathStyle(utilsObjPath)
+			style(compObjPath), style(utilsObjPath)
 		);
 		return 0;
 	}
@@ -118,7 +118,7 @@ int build() noexcept {
 	}
 
 
-	fmt::println("-- Executing the linker command: {}", pathStyle(command, fmt::color::khaki));
+	fmt::println("-- Executing the linker command: {}", style(command, fmt::color::khaki));
 	if (auto linkRet = std::system(command.c_str()); linkRet != 0) { // NOLINT(bugprone-command-processor, cert-env33-c)
 		fmt::println(
 			fmt::fg(fmt::color::crimson) | fmt::emphasis::bold,
@@ -130,7 +130,7 @@ int build() noexcept {
 
 	fmt::println(
 		"-- Linking finished; final executable: {}",
-		pathStyle(filePath(resolvePath(args.outFile).value()))
+		style(pathToString(resolveRelPath(args.outFile).value()))
 	);
 
 	return 0;

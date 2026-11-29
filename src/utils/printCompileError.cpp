@@ -1,7 +1,7 @@
 #include "printCompileError.hpp"
 
 #include "DataManager.hpp"
-#include "filePath.hpp"
+#include "pathToString.hpp"
 
 #include <fmt/color.h>
 
@@ -22,7 +22,7 @@ void printCompileError(std::string_view context, std::string_view error) noexcep
 		fmt::println(
 			fmt::fg(fmt::color::crimson) | fmt::emphasis::bold,
 			"-- Error: at {}:{}:{}: {}",
-			filePath(std::filesystem::canonical(args.source.value())),
+			pathToString(std::filesystem::canonical(args.source.value())),
 			line, column,
 			error
 		);

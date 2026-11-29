@@ -1,9 +1,9 @@
 #include "TempFile.hpp"
 
 #include "DataManager.hpp"
-#include "resolvePath.hpp"
-#include "pathStyle.hpp"
-#include "filePath.hpp"
+#include "resolveRelPath.hpp"
+#include "style.hpp"
+#include "pathToString.hpp"
 
 namespace fs = std::filesystem;
 
@@ -11,7 +11,7 @@ namespace fs = std::filesystem;
 TempFile::TempFile(std::string_view filename) noexcept {
 	auto path = fmt::format("{}/{}", DataManager::get()->getArgs().tempDir, filename);
 
-	auto pathOpt = resolvePath(path);
+	auto pathOpt = resolveRelPath(path);
 	if (!pathOpt) {
 		m_valid = false;
 		return;
@@ -24,7 +24,7 @@ TempFile::TempFile(std::string_view filename) noexcept {
 		m_valid = false;
 		fmt::println(
 			fmt::fg(fmt::color::crimson) | fmt::emphasis::bold,
-			"-- Error: couldn't create parent directories for path {}", pathStyle(this->getPath())
+			"-- Error: couldn't create parent directories for path {}", style(this->getPath())
 		);
 		return;
 	}
@@ -43,16 +43,16 @@ TempFile::~TempFile() noexcept {
 		fmt::println(
 			fmt::fg(fmt::color::yellow) | fmt::emphasis::bold,
 			"-- Warning: failed to remove file {}{}{}",
-			pathStyle(this->getPath()),
-			pathStyle(": ", fmt::color::yellow),
-			pathStyle(ec.message(), fmt::color::light_yellow)
+			style(this->getPath()),
+			style(": ", fmt::color::yellow),
+			style(ec.message(), fmt::color::light_yellow)
 		);
 	}
 }
 
 
 std::string TempFile::getPath() const noexcept {
-	return filePath(m_path);
+	return pathToString(m_path);
 }
 
 std::filebuf TempFile::getWriteBuf() noexcept {
@@ -62,8 +62,8 @@ std::filebuf TempFile::getWriteBuf() noexcept {
 		fmt::println(
 			fmt::fg(fmt::color::crimson) | fmt::emphasis::bold,
 			"-- Error: couldn't open file {}{}",
-			pathStyle(this->getPath()),
-			pathStyle(" for writing", fmt::color::crimson)
+			style(this->getPath()),
+			style(" for writing", fmt::color::crimson)
 		);
 	}
 

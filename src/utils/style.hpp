@@ -2,17 +2,15 @@
 
 #include <fmt/color.h>
 
-#include <optional>
 
-
-[[nodiscard]] constexpr auto pathStyle(
+[[nodiscard]] constexpr auto style(
 	auto&& arg,
-	std::optional<fmt::color> colorOverride = std::nullopt,
+	fmt::color colorOverride = fmt::color::slate_gray,
 	bool bold = true
 ) noexcept {
 	return fmt::styled(
 		std::forward<decltype(arg)>(arg),
-		fmt::fg(colorOverride.value_or(fmt::color::slate_gray))
+		fmt::fg(colorOverride)
 		|
 		(bold ? fmt::emphasis::bold : static_cast<fmt::emphasis>(0x0))
 	);

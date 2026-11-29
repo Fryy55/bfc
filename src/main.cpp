@@ -1,7 +1,7 @@
 #include "CLIArgs.hpp"
 #include "DataManager.hpp"
 #include "compile.hpp"
-#include "pathStyle.hpp"
+#include "style.hpp"
 
 
 int main(int argc, char** argv) {
@@ -23,7 +23,7 @@ int main(int argc, char** argv) {
 		fmt::println(
 			fmt::fg(fmt::color::blue),
 			"Brainfuck Compiler {}",
-			pathStyle("v" BFC_VERSION, fmt::color::blue)
+			style("v" BFC_VERSION, fmt::color::blue)
 		);
 		fmt::println(
 			fmt::fg(BFC_CROSSCOMPILING ? fmt::color::blue_violet : fmt::color::cadet_blue),

@@ -3,9 +3,9 @@
 #include "DataManager.hpp"
 #include "printCompileError.hpp"
 #include "generateContext.hpp"
-#include "resolvePath.hpp"
-#include "filePath.hpp"
-#include "pathStyle.hpp"
+#include "resolveRelPath.hpp"
+#include "pathToString.hpp"
+#include "style.hpp"
 #include "optimize.hpp"
 #include "build.hpp"
 
@@ -98,28 +98,28 @@ int compile() noexcept {
 	if (args.cmd) {
 		fmt::println(
 			"-- Compiling source from the command line with level {} optimizations",
-			pathStyle(args.o, fmt::color::aquamarine)
+			style(args.o, fmt::color::aquamarine)
 		);
 		if (!parseBatch(source))
 			return 1;
 	} else {
-		auto sourceOpt = resolvePath(source);
+		auto sourceOpt = resolveRelPath(source);
 		if (!sourceOpt)
 			return 1;
-		auto sourcePath = filePath(sourceOpt.value());
+		auto sourcePath = pathToString(sourceOpt.value());
 
 		fmt::println(
 			"-- Compiling source from file {} with level {} optimizations",
-			pathStyle(sourcePath), pathStyle(args.o, fmt::color::aquamarine)
+			style(sourcePath), style(args.o, fmt::color::aquamarine)
 		);
 		std::ifstream I{ fs::path{ args.source.value() } };
 		if (!I) {
 			fmt::println(
 				fmt::fg(fmt::color::crimson) | fmt::emphasis::bold,
 				"-- Error: {}{}{}",
-				pathStyle("can't open file ", fmt::color::crimson),
-				pathStyle(sourcePath, std::nullopt),
-				pathStyle(" for reading", fmt::color::crimson)
+				style("can't open file ", fmt::color::crimson),
+				style(sourcePath),
+				style(" for reading", fmt::color::crimson)
 			);
 			return 1;
 		}
