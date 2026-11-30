@@ -116,8 +116,7 @@ int compile() noexcept {
 		if (!I) {
 			fmt::println(
 				fmt::fg(fmt::color::crimson) | fmt::emphasis::bold,
-				"-- Error: {}{}{}",
-				style("can't open file ", fmt::color::crimson),
+				"-- Error: can't open file {}{}",
 				style(sourcePath),
 				style(" for reading", fmt::color::crimson)
 			);
