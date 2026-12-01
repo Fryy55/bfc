@@ -38,8 +38,8 @@ int main(int argc, char** argv) {
 		return 1;
 	}
 
-	if (args.tapeSize == 0u) {
-		fmt::println("Error: Tape size cannot be 0");
+	if (!(0u < args.tapeSize && args.tapeSize < 0xff'ff'ff'ff'ff'ff)) {
+		fmt::println("Error: Tape size must be between 0 and 281'474'976'710'655");
 		parser.printHelp();
 		return 1;
 	}
