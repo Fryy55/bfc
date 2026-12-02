@@ -8,7 +8,7 @@ struct CLIArgs final {
 
 	std::string_view outFile{ "./a.out" };
 	std::string_view linkerString{ "ld <COMP_OBJ> <UTIL_OBJ> <LINK_OPT> -o <OUT_EXEC>" };
-	std::string_view linkerOptions{ "-pie -no-dynamic-linker" };
+	std::string_view linkerOptions{ "-pie -no-dynamic-linker -z noexecstack" };
 	std::string_view tempDir{ "/tmp" };
 	std::uint64_t tapeSize = 32'768u;
 	bool o0 = false;
@@ -34,12 +34,12 @@ struct CLIArgs final {
 		slic::Option{ "--inline-calls", "-i", &CLIArgs::inlineCalls, "Inline data pointer bound checks and input/output calls. Removes their call overhead but may significantly increase binary size" },
 		slic::Option{ "--cli-source", "-c", &CLIArgs::cmd, "Read source code directly from the command string instead of the file specified by that string" },
 		slic::Option{ "--linker-string", "-L", &CLIArgs::linkerString, "Linker string to use for the final executable; can use placeholders from the default string (default `ld <COMP_OBJ> <UTIL_OBJ> <LINK_OPT> -o <OUT_EXEC>`)" },
-		slic::Option{ "--linker-options", "-l", &CLIArgs::linkerOptions, "Options passed to the linker (default `-pie -no-dynamic-linker`)" },
+		slic::Option{ "--linker-options", "-l", &CLIArgs::linkerOptions, "Options passed to the linker (default `-pie -no-dynamic-linker -z noexecstack`)" },
 		slic::Option{ "--output", "-o", &CLIArgs::outFile, "Output file name (default `a.out`)" },
 		slic::Option{ "--dump", "-d", &CLIArgs::dump, "Dump object files post compilation instead of linking them" },
+		slic::Option{ "--silent-fail", "-s", &CLIArgs::silentFail, "Make the final executable silently fail on tape (de)allocation failures instead of writing to console" },
 		slic::Option{ "--tmp-dir", "-T", &CLIArgs::tempDir, "Directory to use for temporary object files storage (default `/tmp`)" },
 		slic::Option{ "--debug-prints", &CLIArgs::debugPrints, "Print debug data for optimization passes. Mainly useful for the development of the compiler itself" },
-		slic::Option{ "--silent-fail", "-s", &CLIArgs::silentFail, "Make the final executable silently fail on tape (de)allocation failures instead of writing to console" },
 		slic::Arg{ "SOURCE", &CLIArgs::source, "Source file/string" }
 	};
 };

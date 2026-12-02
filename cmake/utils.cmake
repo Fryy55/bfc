@@ -3,8 +3,8 @@ if (${OS_NAME} STREQUAL "Linux")
 
     add_custom_command(
         OUTPUT ${UTILS_OBJ}
-        COMMAND nasm ${UTILS_ASM} -f elf64 -o ${UTILS_OBJ}
-        DEPENDS ${UTILS_ASM}
+        COMMAND nasm ${BUILD_SPECIFIC_PATH}/utils.asm -f elf64 -I${BUILD_SPECIFIC_PATH} -o ${UTILS_OBJ}
+        DEPENDS ${BUILD_SPECIFIC_PATH}/utils.asm ${BUILD_SPECIFIC_PATH}/errPrints.inc
         COMMENT "Assembling bfc-utils.o for Linux"
     )
 

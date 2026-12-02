@@ -47,7 +47,7 @@ list(APPEND SOURCES
     "${CMAKE_SOURCE_DIR}/src/compilation/backend/isa-specific/${ISA}/${ABI}/${OS_NAME}/buildSpecific.cpp"
 )
 
-set(UTILS_ASM "${CMAKE_SOURCE_DIR}/src/compilation/backend/isa-specific/${ISA}/${ABI}/${OS_NAME}/utils.asm")
+set(BUILD_SPECIFIC_PATH "${CMAKE_SOURCE_DIR}/src/compilation/backend/isa-specific/${ISA}/${ABI}/${OS_NAME}")
 include(cmake/utils.cmake)
 
 add_executable(${PROJECT_NAME} ${SOURCES})

@@ -16,7 +16,7 @@
 #include <cstring>
 
 
-// todo: fancy tape size printing, standard compliant brainfuck, dwarf
+// todo: standard compliant brainfuck, dwarf
 [[nodiscard]] static std::vector<std::uint8_t> generateText() {
 	std::vector<std::uint8_t> ret{};
 	auto& args = DataManager::get()->getArgs();

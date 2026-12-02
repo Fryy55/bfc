@@ -19,21 +19,6 @@ default rel
 
 
 extern tapeSize
-extern silentFail
-
-
-section .rodata
-	allocFailMessage1 db 0x1b,"[0;1;91m", "Error: tape memory allocation failed ", 0x1b,"[0;1;34m", "(tape size: "
-	allocFailMessage1Len equ $ - allocFailMessage1
-	allocFailMessage2 db ")", 0x1b,"[0m", 0xa
-	allocFailMessage2Len equ $ - allocFailMessage2
-
-	deallocFailMessage1 db 0xa, 0x1b,"[0;1;93m", "Warn: tape memory deallocation failed ", 0x1b,"[0;1;34m", "(tape size: "
-	deallocFailMessage1Len equ $ - deallocFailMessage1
-	deallocFailMessage2 db ")", 0x1b,"[0;1;93m", ". It will be garbage-collected anyway", 0x1b,"[0m", 0xa
-	deallocFailMessage2Len equ $ - deallocFailMessage2
-
-	div10Imm dq 0x199999999999999a ; ceil(2^64/10)
 
 
 section .text
@@ -78,107 +63,7 @@ shiftRight:
 	ret
 
 
-printTapeSize:
-	push rbp
-	mov rbp, rsp
-
-	; c - digit counter
-	; b - char counter
-	xor ecx, ecx
-	xor ebx, ebx
-
-	loopPrTS:
-	;* rax | q = r10 / 10 = r10 * M >> 64 (rax)
-	;? r10 < 2^48 - 1 < 2^64
-	;? k = 48; M = ceil(2^64/10)
-	mov rax, r10
-	mul qword [div10Imm]
-
-	;* rdx | r = r10 - 10 * rax
-	lea r8, [rax + rax*8]
-	lea rdx, [r10 - rax]
-	sub rdx, r8
-
-	; a - quotient
-	; d - remainder (0-9)
-	mov r10, rax
-
-	add edx, 0x30
-	dec rsp
-	mov byte [rsp], dl
-
-	;* ecx % 3 == 0  =  ecx * M < T
-	;? (3 * M) mod 2^32 = 1; M = 0xaaaaaaab
-	;? T = floor(0xff'ff'ff'ff / 3) = 0x55555555
-	imul eax, ecx, 0xaaaaaaab
-	cmp eax, 0x55555555
-	ja skipSep
-	dec rsp
-	mov byte [rsp], 0x27 ; `'`
-	inc ebx
-
-	skipSep:
-	inc ecx
-	inc ebx
-	test r10, r10
-	jnz loopPrTS
-
-	mov edi, 1
-	mov rsi, rsp
-	lea edx, [ebx - 1] ; 0th character adds extra `'`
-	mov eax, 1 ; write
-	syscall
-
-	mov rsp, rbp
-	pop rbp
-	ret
-
-allocFail:
-	mov rax, silentFail
-	test eax, eax
-	jnz allocFailSilent
-
-	mov edi, 1
-	lea rsi, [allocFailMessage1]
-	mov edx, allocFailMessage1Len
-	mov eax, 1 ; write
-	syscall
-
-	call printTapeSize
-
-	; edi set to stdout before syscall at the end of the call
-	lea rsi, [allocFailMessage2]
-	mov edx, allocFailMessage2Len
-	mov eax, 1 ; write
-	syscall
-
-	allocFailSilent:
-	mov edi, 1
-	mov eax, 60 ; exit
-	syscall
-
-deallocFail:
-	mov rax, silentFail
-	test eax, eax
-	jnz deallocFailSilent
-
-	mov edi, 1
-	lea rsi, [deallocFailMessage1]
-	mov edx, deallocFailMessage1Len
-	mov eax, 1 ; write
-	syscall
-
-	call printTapeSize
-
-	lea rsi, [deallocFailMessage2]
-	mov edx, deallocFailMessage2Len
-	mov eax, 1 ; write
-	syscall
-
-	deallocFailSilent:
-	xor edi, edi
-	mov eax, 60 ; exit
-	syscall
+%include "errPrints.inc"
 
 
 _start:
