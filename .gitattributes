@@ -1,4 +1,4 @@
 cmake/CPM.cmake linguist-vendored
-test/**/*.bf linguist-vendored
+test/**/*.b linguist-vendored
 
 *.inc linguist-language=asm
