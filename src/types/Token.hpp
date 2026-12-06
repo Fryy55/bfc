@@ -13,7 +13,10 @@ struct Token final {
 		Out = 1u << 2z,
 		In = 1u << 3z,
 		OpenLoop = 1u << 4z,
-		CloseLoop = 1u << 5z
+		CloseLoop = 1u << 5z,
+
+		// extensions
+		Hashtag = 1u << 6z
 	};
 
 	static std::string_view typeToString(Token::Type x) noexcept {
@@ -39,6 +42,11 @@ struct Token final {
 
 			case Token::Type::CloseLoop:
 				return "CloseLoop";
+
+
+			case Token::Type::Hashtag:
+				return "Hashtag";
+
 
 			default:
 				return "UNK";

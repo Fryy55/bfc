@@ -1,8 +1,7 @@
 ;! runtime register scheme
 ;
-;* rbx - scratch register
 ;? rax, rcx, r11 - syscall unusable (syscall #, ret, clobbers)
-;? rsp, rbp - used conventionally (unusable as GPRs)
+;? rsp, rbp - used conventionally (unusable as GPRs in most cases)
 ;* rax - shift call argument
 ;
 ;  rdi, rdx - 1 (fd and size for read/write syscalls)
@@ -15,10 +14,12 @@
 ;* r13 - write fptr
 ;* r14 - shiftLeft fptr
 ;* r15 - shiftRight fptr
+;* rbx - debug prints function
 default rel
 
 
 extern tapeSize
+extern middle
 
 
 section .text
@@ -39,34 +40,40 @@ write:
 shiftLeft:
 	sub rsi, rax
 
-	loopShL:
+	.loopShL:
 	cmp r8, rsi
-	jbe contShL
+	jbe .contShL
 
 	add rsi, r10
-	jmp loopShL
-	contShL:
+	jmp .loopShL
+	.contShL:
 
 	ret
 
 shiftRight:
 	add rsi, rax
 
-	loopShR:
+	.loopShR:
 	cmp rsi, r9
-	jb contShR
+	jb .contShR
 
 	sub rsi, r10
-	jmp loopShR
-	contShR:
+	jmp .loopShR
+	.contShR:
 
 	ret
+
+%include "printDebug.inc"
 
 
 %include "errPrints.inc"
 
 
 _start:
+	;! no need for frame base in `_start`, utility procedures and `main`
+	;! subroutines that need it may not revert it after stack cleanup given
+	;! they don't chain
+
 	xor edi, edi ; addr
 	mov rsi, tapeSize ; length
 	mov edx, 0x3 ; prot (PROT_READ | PROT_WRITE; 0b01 | 0b10)
@@ -85,12 +92,19 @@ _start:
 	mov r10, rsi ; tapeSize
 	mov r8, rax ; tape begin addr
 	lea r9, [rax + r10] ; tape end addr
+
+	; rsi - tapeSize, rax - begin ptr
 	shr rsi, 1
-	lea rsi, [rax + rsi] ; cur tape pointer (midway)
+	add rsi, rax ; cur tape pointer (midway); rax + rsi / 2
+	mov rbx, middle
+	test ebx, ebx
+	cmovz rsi, rax ; cur tape pointer (begin) if middle == 0
+
 	lea r12, [read]
 	lea r13, [write]
 	lea r14, [shiftLeft]
 	lea r15, [shiftRight]
+	lea rbx, [printDebug]
 
 	call main
 

@@ -77,6 +77,13 @@ static bool parseBatch(std::string_view data) noexcept {
 				++line;
 				break;
 
+
+			case '#':
+				static bool hashtag = dm->getArgs().fHashtag;
+				if (hashtag)
+					tokens.emplace_back(Token::Type::Hashtag);
+				break;
+
 			default:
 				break; // ignore as it's like a comment type shit
 		}

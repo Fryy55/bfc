@@ -4,7 +4,10 @@ if (${OS_NAME} STREQUAL "Linux")
     add_custom_command(
         OUTPUT ${UTILS_OBJ}
         COMMAND nasm ${BUILD_SPECIFIC_PATH}/utils.asm -f elf64 -I${BUILD_SPECIFIC_PATH} -o ${UTILS_OBJ}
-        DEPENDS ${BUILD_SPECIFIC_PATH}/utils.asm ${BUILD_SPECIFIC_PATH}/errPrints.inc
+        DEPENDS
+            ${BUILD_SPECIFIC_PATH}/utils.asm
+            ${BUILD_SPECIFIC_PATH}/errPrints.inc
+            ${BUILD_SPECIFIC_PATH}/printDebug.inc
         COMMENT "Assembling bfc-utils.o for Linux"
     )
 

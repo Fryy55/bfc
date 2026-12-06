@@ -15,6 +15,8 @@ struct CLIArgs final {
 	bool o1 = false;
 	bool o2 = false;
 	std::uint8_t o;
+	bool fHashtag = false;
+	bool fMiddle = false;
 	bool inlineCalls = false;
 	bool help = false;
 	bool version = false;
@@ -32,6 +34,8 @@ struct CLIArgs final {
 		slic::Option{ "-O1", &CLIArgs::o1, "Enable dead code elimination optimizations when possible (default)" },
 		slic::Option{ "-O2", &CLIArgs::o2, "Enable all -O1 optimizations + instruction collapsing (e.g. consecutive `+`s become a single add instruction)" },
 		slic::Option{ "--inline-calls", "-i", &CLIArgs::inlineCalls, "Inline data pointer bound checks and input/output calls. Removes their call overhead but may significantly increase binary size" },
+		slic::Option{ "-fhashtag", &CLIArgs::fHashtag, "Enable debug prints extension" },
+		slic::Option{ "-fmiddle", &CLIArgs::fMiddle, "Enable middle of the tape extension" },
 		slic::Option{ "--cli-source", "-c", &CLIArgs::cmd, "Read source code directly from the command string instead of the file specified by that string" },
 		slic::Option{ "--linker-string", "-L", &CLIArgs::linkerString, "Linker string to use for the final executable; can use placeholders from the default string (default `ld <COMP_OBJ> <UTIL_OBJ> <LINK_OPT> -o <OUT_EXEC>`)" },
 		slic::Option{ "--linker-options", "-l", &CLIArgs::linkerOptions, "Options passed to the linker (default `-pie -no-dynamic-linker -z noexecstack`)" },

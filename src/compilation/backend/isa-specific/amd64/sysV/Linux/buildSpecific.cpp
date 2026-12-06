@@ -16,7 +16,7 @@
 #include <cstring>
 
 
-// todo: standard compliant brainfuck, dwarf
+// todo: wrap extension, optional extension linkage, dwarf
 [[nodiscard]] static std::vector<std::uint8_t> generateText() {
 	std::vector<std::uint8_t> ret{};
 	auto& args = DataManager::get()->getArgs();
@@ -274,6 +274,12 @@
 				token.valid = false;
 				return ret;
 
+			case Token::Type::Hashtag:
+				//# call rbx
+				//# (f64) ff-/2 Ev(0.011)
+				ret.append_range(Bytes{ 0xff, 0b11'010'011 });
+				break;
+
 			default:
 				throw std::runtime_error{
 					fmt::format(
@@ -321,7 +327,7 @@ int buildSpecific(TempFile& file) noexcept {
 	rodata std::size_t strTabIndex = 2z;
 	rodata std::size_t textIndex = 4z;
 	rodata std::array<char, 64z> sectionStringTable{ "\0.shstrtab\0.strtab\0.symtab\0.text" };
-	rodata std::array<char, 64z> symbolStringTable{ "\0main\0tapeSize\0silentFail" };
+	rodata std::array<char, 64z> symbolStringTable{ "\0main\0tapeSize\0silentFail\0middle" };
 	auto name = [](std::string_view str, bool useSymStrTab = false) static consteval noexcept {
 		return useSymStrTab ?
 				std::string_view{ symbolStringTable.data(), symbolStringTable.size() }.find(str)
@@ -333,8 +339,9 @@ int buildSpecific(TempFile& file) noexcept {
 		main
 		tapeSize
 		silentFail
+		middle
 	*/
-	rodata std::size_t symbolCount = 4z;
+	rodata std::size_t symbolCount = 5z;
 	std::vector<std::uint8_t> text;
 	try {
 		text = generateText();
@@ -521,10 +528,25 @@ int buildSpecific(TempFile& file) noexcept {
 	);
 	silentFailSym.st_size = 0u;
 	silentFailSym.st_info = ELF64_ST_INFO(STB_GLOBAL, STT_NOTYPE);
-	silentFailSym.st_other = STV_HIDDEN; // preemption protection for pie linkage
+	silentFailSym.st_other = STV_HIDDEN;
 	endianConvert(silentFailSym.st_shndx, SHN_ABS);
 
 	buf.sputn(TempFile::ptr(silentFailSym), sizeof(silentFailSym));
+
+
+	Elf64_Sym middleSym{};
+
+	endianConvert(middleSym.st_name, name("middle", true));
+	endianConvert(
+		middleSym.st_value,
+		DataManager::get()->getArgs().fMiddle ? 1u : 0u
+	);
+	middleSym.st_size = 0u;
+	middleSym.st_info = ELF64_ST_INFO(STB_GLOBAL, STT_NOTYPE);
+	middleSym.st_other = STV_HIDDEN;
+	endianConvert(middleSym.st_shndx, SHN_ABS);
+
+	buf.sputn(TempFile::ptr(middleSym), sizeof(middleSym));
 
 
 	// .text
