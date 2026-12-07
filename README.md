@@ -16,6 +16,7 @@ A number of optional extensions is included, also found in `bfc --help`. Their e
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `hashtag`         | Enables a common `#` extension - a new command to print current state. Useful for debugging, prints the nearest 11 cells in ASCII, hexadecimal, unsigned decimal and signed decimal, as well as shows where the tape pointer currently points                                |
 | `middle`          | Points the initial tape pointer to the middle of the allocated tape instead of the first cell. Can improve cache locality during frequent jumps behind the initial cell and eliminate frequent adjustments, plus give extra workspace if `no-tape-wrap` extension is enabled |
+| `no-tape-wrap`    | Disables tape wrapping. Can drastically improve performance but accidentally leaving the tape boundaries makes the behavior _undefined_ again. `#` command from the respective extension still wraps during debug prints even with this extension on                         |
 
 # Cross-Compilation
 To make a cross-compiling compiler (e.g. compile Brainfuck code for arm64 macOS on a Linux amd64 machine) pass `-DBFC_TARGET_SYSTEM="<ISA>;<ABI>;<OS>"` to your CMake configuration command. Below is a table of all supported systems and the values to pass

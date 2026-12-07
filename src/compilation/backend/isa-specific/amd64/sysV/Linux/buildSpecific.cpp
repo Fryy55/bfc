@@ -16,7 +16,7 @@
 #include <cstring>
 
 
-// todo: wrap extension, optional extension linkage, dwarf
+// todo: optional extension linkage, dwarf
 [[nodiscard]] static std::vector<std::uint8_t> generateText() {
 	std::vector<std::uint8_t> ret{};
 	auto& args = DataManager::get()->getArgs();
@@ -25,7 +25,7 @@
 	for (auto& token : TokensIterator{}) {
 		switch (token.type) {
 			case Token::Type::Shift:
-				if (args.inlineCalls) {
+				if (args.inlineCalls || args.fNoTapeWrap) {
 					bool isImm = fits32(token.refVal);
 					if (!isImm)
 						ret.append_range(movImm(amd64::Reg::A, std::abs(token.refVal)));
@@ -59,6 +59,9 @@
 							//# REX.Wrxb(d32) 29 Ev(0.110), Gv(0.000)
 							ret.append_range(Bytes{ 0b0100'1000, 0x29, 0b11'000'110 });
 						}
+
+						if (args.fNoTapeWrap)
+							break;
 
 						//* loopShl:
 						//# cmp r8, rsi
@@ -103,6 +106,9 @@
 							//# REX.Wrxb(d32) 01 Ev(0.110), Gv(0.000)
 							ret.append_range(Bytes{ 0b0100'1000, 0x01, 0b11'000'110 });
 						}
+
+						if (args.fNoTapeWrap)
+							break;
 
 						//* loopShl:
 						//# cmp rsi, r9
