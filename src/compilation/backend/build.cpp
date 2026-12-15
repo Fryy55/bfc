@@ -12,9 +12,16 @@
 extern "C" {
 	extern std::uint8_t const embeddedUtils[];
 	extern std::size_t const embeddedUtilsSize;
+
+	extern std::uint8_t const embeddedHashtag[];
+	extern std::size_t const embeddedHashtagSize;
+	extern std::uint8_t const embeddedHashtagStub[];
+	extern std::size_t const embeddedHashtagStubSize;
 }
 
 int build() noexcept {
+	auto& args = DataManager::get()->getArgs();
+
 	TempFile compObj{ "bfc-compiled.o" };
 	if (!compObj)
 		return 1;
@@ -29,16 +36,30 @@ int build() noexcept {
 	if (!utilsObj)
 		return 1;
 	auto utilsObjPath = utilsObj.getPath();
-	fmt::println("-- Writing a utilities file {}", style(utilsObjPath));
+	fmt::println("-- Writing a utility file {}", style(utilsObjPath));
 
 	utilsObj.getWriteBuf().sputn(TempFile::ptr(embeddedUtils), embeddedUtilsSize);
 
 
-	auto& args = DataManager::get()->getArgs();
+	TempFile hashtagObj{ args.fHashtag ? "bfc-ext-hashtag.o" : "bfc-ext-hashtag-stub.o" };
+	if (!hashtagObj)
+		return 1;
+	auto hashtagObjPath = hashtagObj.getPath();
+	fmt::println("-- Writing a hashtag extension file {}", style(hashtagObjPath));
+
+	hashtagObj.getWriteBuf().sputn(
+		TempFile::ptr(args.fHashtag ? embeddedHashtag : embeddedHashtagStub),
+		args.fHashtag ? embeddedHashtagSize : embeddedHashtagStubSize
+	);
+
+
+	std::string utilsObjPaths = fmt::format("{} {}", utilsObjPath, hashtagObjPath);
+
+
 	if (args.dump) {
 		fmt::println(
-			"-- Dumping object files; paths are {} and {}",
-			style(compObjPath), style(utilsObjPath)
+			"-- Dumping object files; paths are {} {}",
+			style(compObjPath), style(utilsObjPaths)
 		);
 		return 0;
 	}
@@ -51,7 +72,7 @@ int build() noexcept {
 		struct Match final {
 			enum Type : std::uint8_t {
 				CompObj,
-				UtilObj,
+				UtilObjs,
 				LinkOpts,
 				OutExec,
 
@@ -67,8 +88,8 @@ int build() noexcept {
 
 		while (true) {
 			matches[0z] = { .pos=linkerString.find("<COMP_OBJ>", curPos), .type=Match::CompObj };
-			matches[1z] = { .pos=linkerString.find("<UTIL_OBJ>", curPos), .type=Match::UtilObj };
-			matches[2z] = { .pos=linkerString.find("<LINK_OPT>", curPos), .type=Match::LinkOpts };
+			matches[1z] = { .pos=linkerString.find("<UTIL_OBJS>", curPos), .type=Match::UtilObjs };
+			matches[2z] = { .pos=linkerString.find("<LINK_OPTS>", curPos), .type=Match::LinkOpts };
 			matches[3z] = { .pos=linkerString.find("<OUT_EXEC>", curPos), .type=Match::OutExec };
 
 			std::ranges::sort(
@@ -83,21 +104,26 @@ int build() noexcept {
 				break;
 
 			std::string_view replace;
+			std::size_t placeholderSize;
 			switch (match.type) {
 				case Match::CompObj:
 					replace = compObjPath;
+					placeholderSize = 10z;
 					break;
 
-				case Match::UtilObj:
-					replace = utilsObjPath;
+				case Match::UtilObjs:
+					replace = utilsObjPaths;
+					placeholderSize = 11z;
 					break;
 
 				case Match::LinkOpts:
 					replace = args.linkerOptions;
+					placeholderSize = 11z;
 					break;
 
 				case Match::OutExec:
 					replace = args.outFile;
+					placeholderSize = 10z;
 					break;
 
 				default:
@@ -111,7 +137,7 @@ int build() noexcept {
 
 			command.append(linkerString.substr(curPos, match.pos - curPos));
 			command.append(replace);
-			curPos = match.pos + 10z; // all placeholders are of size 10
+			curPos = match.pos + placeholderSize;
 		}
 
 		command.append(linkerString.substr(curPos));

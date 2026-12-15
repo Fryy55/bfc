@@ -7,7 +7,7 @@ struct CLIArgs final {
 	std::optional<std::string_view> source;
 
 	std::string_view outFile{ "./a.out" };
-	std::string_view linkerString{ "ld <COMP_OBJ> <UTIL_OBJ> <LINK_OPT> -o <OUT_EXEC>" };
+	std::string_view linkerString{ "ld <COMP_OBJ> <UTIL_OBJS> <LINK_OPTS> -o <OUT_EXEC>" };
 	std::string_view linkerOptions{ "-pie -no-dynamic-linker -z noexecstack" };
 	std::string_view tempDir{ "/tmp" };
 	std::uint64_t tapeSize = 32'768u;
@@ -39,7 +39,7 @@ struct CLIArgs final {
 		slic::Option{ "-fmiddle", &CLIArgs::fMiddle, "Enable middle of the tape extension" },
 		slic::Option{ "-fno-tape-wrap", &CLIArgs::fNoTapeWrap, "Disable tape wrapping" },
 		slic::Option{ "--cli-source", "-c", &CLIArgs::cmd, "Read source code directly from the command string instead of the file specified by that string" },
-		slic::Option{ "--linker-string", "-L", &CLIArgs::linkerString, "Linker string to use for the final executable; can use placeholders from the default string (default `ld <COMP_OBJ> <UTIL_OBJ> <LINK_OPT> -o <OUT_EXEC>`)" },
+		slic::Option{ "--linker-string", "-L", &CLIArgs::linkerString, "Linker string to use for the final executable; can use placeholders from the default string (default `ld <COMP_OBJ> <UTIL_OBJS> <LINK_OPTS> -o <OUT_EXEC>`)" },
 		slic::Option{ "--linker-options", "-l", &CLIArgs::linkerOptions, "Options passed to the linker (default `-pie -no-dynamic-linker -z noexecstack`)" },
 		slic::Option{ "--output", "-o", &CLIArgs::outFile, "Output file name (default `a.out`)" },
 		slic::Option{ "--dump", "-d", &CLIArgs::dump, "Dump object files post compilation instead of linking them" },

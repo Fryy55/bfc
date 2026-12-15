@@ -24,6 +24,10 @@ extern middle
 
 section .text
 	global _start
+	global shiftLeft
+	global shiftRight
+
+	extern hashtag
 
 	extern main
 
@@ -62,8 +66,6 @@ shiftRight:
 	.contShR:
 
 	ret
-
-%include "printDebug.inc"
 
 
 %include "errPrints.inc"
@@ -104,7 +106,7 @@ _start:
 	lea r13, [write]
 	lea r14, [shiftLeft]
 	lea r15, [shiftRight]
-	lea rbx, [printDebug]
+	lea rbx, [hashtag]
 
 	call main
 

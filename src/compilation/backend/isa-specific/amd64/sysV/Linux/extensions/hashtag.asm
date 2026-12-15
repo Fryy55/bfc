@@ -1,5 +1,4 @@
-%ifndef PRINTDEBUG_INC
-%define PRINTDEBUG_INC
+default rel
 
 
 section .rodata
@@ -11,17 +10,23 @@ section .rodata
 	sDecHeader db "SDec   | "
 	ptrHeader db "CurPtr | "
 
-	div10Imm dq 0x199999999999999a ; ceil(2^64/10)
+	div10Imm32 dq 0x1999999a ; ceil(2^32/10)
 
 
 section .text
-; ASCII |                  B    :
-; Hex   |   0b   00   7f   42   3a   80   82
-; UDec  |   11   0   127   66   58  128  130
-; SDec  |   11   0   127   66   58 -128 -126
-;                          ^
-;           [    5    ]   [1]   [    5    ]
-printDebug:
+	extern shiftLeft
+	extern shiftRight
+
+	global hashtag
+
+; ASCII  |                   B    :
+; Hex    |   0b   00   7f   42   3a   80   82
+; UDec   |   11    0  127   66   58  128  130
+; SDec   |   11    0  127   66   58 -128 -126
+;        |
+; CurPtr |                   ^
+;            [     5    ]   [1]  [    5     ]
+hashtag:
 	;* free registers:
 	;*   rax, rcx, r11 (syscall clobbers)
 	;*   rsi (stack saved; -8)
@@ -33,7 +38,7 @@ printDebug:
 	;* main doesn't touch the stack, so alignment (rsp factor at a given time) is:
 	;* _start         16
 	;*   main         8
-	;*     printDebug 16
+	;*     hashtag    16
 	;*     ^ rbp is 16 bytes aligned
 
 	; useless rbp on entry
@@ -202,12 +207,12 @@ printDebug:
 	xor ecx, ecx
 	movzx edx, byte [rbp + r12 + -108]
 	.convUDec:
-	; edx | q = edx / 10 = edx * M >> 64 (rdx)
-	;? edx < 2^8 < 2^64
-	;? k = 64; M = ceil(2^64/10)
+	; edx | q = edx / 10 = edx * M >> 32 (edx)
+	;? edx < 2^8 < 2^32
+	;? k = 32; M = ceil(2^32/10)
 	mov eax, edx
 	mov esi, edx
-	mul qword [div10Imm]
+	mul dword [div10Imm32]
 
 	; dec buf [ind] | r + 0x30 = esi - 10 * edx + 0x30
 	lea eax, [rdx + rdx*4 - 0x18]
@@ -269,12 +274,12 @@ printDebug:
 	and edx, 0xff
 
 	.convSDec:
-	; edx | q = edx / 10 = edx * M >> 64 (rdx)
-	;? edx < 2^8 < 2^64
-	;? k = 64; M = ceil(2^64/10)
+	; edx | q = edx / 10 = edx * M >> 32 (rdx)
+	;? edx < 2^8 < 2^32
+	;? k = 32; M = ceil(2^32/10)
 	mov eax, edx
 	mov esi, edx
-	mul qword [div10Imm]
+	mul dword [div10Imm32]
 
 	; dec buf [ind] | r + 0x30 = esi - 10 * edx + 0x30
 	lea eax, [rdx + rdx*4 - 0x18]
@@ -371,6 +376,3 @@ printDebug:
 	mov rsi, qword [rbp - 8]
 	mov r12, qword [rbp - 128]
 	ret
-
-
-%endif ; PRINTDEBUG_INC

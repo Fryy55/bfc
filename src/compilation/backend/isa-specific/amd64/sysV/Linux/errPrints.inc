@@ -17,6 +17,8 @@ section .rodata
 	deallocFailMessage3 db ". It will be garbage-collected anyway", 0x1b,"[0m", 0xa
 	deallocFailMessage3Len equ $ - deallocFailMessage3
 
+	div10Imm64 dq 0x199999999999999a ; ceil(2^64/10)
+
 	extern silentFail
 
 
@@ -36,7 +38,7 @@ printNumber:
 	;? r10 < 2^48 - 1 < 2^64
 	;? k = 64; M = ceil(2^64/10)
 	mov rax, r10
-	mul qword [div10Imm]
+	mul qword [div10Imm64]
 
 	;* rax | r = r10 - 10 * rdx
 	mov rax, r10

@@ -16,7 +16,7 @@
 #include <cstring>
 
 
-// todo: optional extension linkage, dwarf
+// todo: dwarf
 [[nodiscard]] static std::vector<std::uint8_t> generateText() {
 	std::vector<std::uint8_t> ret{};
 	auto& args = DataManager::get()->getArgs();
